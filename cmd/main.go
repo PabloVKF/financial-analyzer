@@ -5,16 +5,24 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/PabloVKF/financial-analyzer/internal/input"
 	"github.com/PabloVKF/financial-analyzer/internal/models"
 	"github.com/PabloVKF/financial-analyzer/internal/repositories"
 	"github.com/PabloVKF/financial-analyzer/internal/service"
 )
 
 func main() {
+	month, year, err := input.ReadMonthYear()
+	if err != nil {
+		slog.Error("Erro ao coletar mês e ano", "error", err)
+		return
+	}
+	slog.Info("Sucesso ao coletar mês e ano", "month", month, "year", year)
+
 	cardRepository := repositories.NewNubankCardRepository()
 	accountRepository := repositories.NewNubankAccountRepository()
 	service := service.NewTransactionsService(cardRepository, accountRepository)
-	transactions, err := service.GetTransactionsByYearMonth(2025, 7)
+	transactions, err := service.GetTransactionsByYearMonth(year, month)
 	if err != nil {
 		slog.Error("Erro ao obter transações", "error", err)
 		return
