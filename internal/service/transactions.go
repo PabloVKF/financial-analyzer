@@ -1,7 +1,6 @@
 package service
 
 import (
-	"fmt"
 	"log/slog"
 
 	"github.com/PabloVKF/financial-analyzer/internal/models"
@@ -60,15 +59,13 @@ func (s *TransactionsService) GetTransactionsByYearMonth(year int, month int) ([
 		})
 	}
 
-	fmt.Println("Transações encontradas:", len(transactions))
+	slog.Info("Transações encontradas", "num_transacoes", len(transactions))
 	var transactionsOfTheMonth []models.Transaction
 	for _, transaction := range transactions {
 		if transaction.Date.Year() != year || int(transaction.Date.Month()) != month {
 			continue
 		}
 		transactionsOfTheMonth = append(transactionsOfTheMonth, transaction)
-		fmt.Printf("Data: %s, Descrição: %s, Valor: %.2f, Conta: %s\n",
-			transaction.Date, transaction.Description, transaction.Amount, transaction.Account)
 	}
 	return transactionsOfTheMonth, nil
 }
